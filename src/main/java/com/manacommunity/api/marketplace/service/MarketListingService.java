@@ -47,10 +47,17 @@ public class MarketListingService {
                 .collect(Collectors.toList());
     }
 
-    public MarketListingResponse getById(Long id) {
-        return listingRepository.findById(id)
-                .map(this::toResponse)
+    public MarketListingResponse getById(Long id, AppUser actor) {
+        MarketListing listing = listingRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Listing not found with id: " + id));
+        if (actor != null && !"SUPER_ADMIN".equalsIgnoreCase(actor.getRole())) {
+            Long actorCommunityId = actor.getCommunity() != null ? actor.getCommunity().getId() : null;
+            Long listingCommunityId = listing.getCommunity() != null ? listing.getCommunity().getId() : null;
+            if (actorCommunityId == null || !actorCommunityId.equals(listingCommunityId)) {
+                throw new UnauthorizedActionException("Access denied: listing belongs to another community");
+            }
+        }
+        return toResponse(listing);
     }
 
     @Transactional
@@ -141,9 +148,24 @@ public class MarketListingService {
     }
 
     @Transactional
-    public void adminDelete(Long id) {
+    public void adminDelete(Long id, AppUser actor) {
         MarketListing listing = listingRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Listing not found with id: " + id));
+        if (actor == null) {
+            throw new UnauthorizedActionException("Authentication required");
+        }
+        if (!"SUPER_ADMIN".equalsIgnoreCase(actor.getRole())) {
+            Long actorCommunityId = actor.getCommunity() != null ? actor.getCommunity().getId() : null;
+            Long listingCommunityId = listing.getCommunity() != null ? listing.getCommunity().getId() : null;
+            if (actorCommunityId == null || !actorCommunityId.equals(listingCommunityId)) {
+                throw new UnauthorizedActionException("Access denied: listing belongs to another community");
+            }
+            boolean isSeller = listing.getSeller() != null && listing.getSeller().getId().equals(actor.getId());
+            boolean isAdmin = "ADMIN".equalsIgnoreCase(actor.getRole()) || "COMMUNITY_ADMIN".equalsIgnoreCase(actor.getRole());
+            if (!isSeller && !isAdmin) {
+                throw new UnauthorizedActionException("You can only delete your own listings");
+            }
+        }
         listing.setStatus(MarketListing.ListingStatus.DELETED);
         listingRepository.save(listing);
     }

@@ -57,8 +57,11 @@ public class MarketListingController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('View Marketplace')")
-    public ResponseEntity<MarketListingResponse> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(listingService.getById(id));
+    public ResponseEntity<MarketListingResponse> getById(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        AppUser user = loggedInUserService.resolve(principal);
+        return ResponseEntity.ok(listingService.getById(id, user));
     }
 
     @PostMapping
@@ -97,7 +100,8 @@ public class MarketListingController {
     public ResponseEntity<Void> delete(
             @PathVariable Long id,
             @AuthenticationPrincipal UserPrincipal principal) {
-        listingService.adminDelete(id);
+        AppUser user = loggedInUserService.resolve(principal);
+        listingService.adminDelete(id, user);
         return ResponseEntity.noContent().build();
     }
 }

@@ -52,8 +52,11 @@ public class MarketOrderController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('View Marketplace')")
-    public ResponseEntity<MarketOrderResponse> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(orderService.getById(id));
+    public ResponseEntity<MarketOrderResponse> getById(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        AppUser user = loggedInUserService.resolve(principal);
+        return ResponseEntity.ok(orderService.getById(id, user));
     }
 
     @PostMapping
@@ -70,8 +73,10 @@ public class MarketOrderController {
     @PreAuthorize("hasAuthority('View Marketplace')")
     public ResponseEntity<MarketOrderResponse> updateStatus(
             @PathVariable Long id,
-            @RequestParam String status) {
-        return ResponseEntity.ok(orderService.updateStatus(id, status));
+            @RequestParam String status,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        AppUser user = loggedInUserService.resolve(principal);
+        return ResponseEntity.ok(orderService.updateStatus(id, status, user));
     }
 
     @PostMapping("/verify-gate-pass")
