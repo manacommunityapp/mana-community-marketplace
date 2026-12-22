@@ -50,6 +50,15 @@ public class MarketModerationService {
         MarketReport report = reportRepository.findById(reportId)
                 .orElseThrow(() -> new ResourceNotFoundException("Report not found with id: " + reportId));
 
+        if (!"SUPER_ADMIN".equalsIgnoreCase(admin.getRole())) {
+            Long adminCommunityId = admin.getCommunity() != null ? admin.getCommunity().getId() : null;
+            Long reportCommunityId = report.getCommunity() != null ? report.getCommunity().getId() : null;
+            if (adminCommunityId == null || !adminCommunityId.equals(reportCommunityId)) {
+                throw new com.manacommunity.common.exception.UnauthorizedActionException(
+                        "Access denied: report belongs to another community");
+            }
+        }
+
         report.setStatus(req.getStatus());
         report.setActionTaken(req.getActionTaken());
         report.setModeratedBy(admin);

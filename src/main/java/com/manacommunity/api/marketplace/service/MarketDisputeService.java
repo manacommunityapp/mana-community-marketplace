@@ -60,6 +60,15 @@ public class MarketDisputeService {
         MarketDispute dispute = disputeRepository.findById(disputeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Dispute not found with id: " + disputeId));
 
+        if (!"SUPER_ADMIN".equalsIgnoreCase(admin.getRole())) {
+            Long adminCommunityId = admin.getCommunity() != null ? admin.getCommunity().getId() : null;
+            Long disputeCommunityId = dispute.getCommunity() != null ? dispute.getCommunity().getId() : null;
+            if (adminCommunityId == null || !adminCommunityId.equals(disputeCommunityId)) {
+                throw new com.manacommunity.common.exception.UnauthorizedActionException(
+                        "Access denied: dispute belongs to another community");
+            }
+        }
+
         dispute.setStatus(req.getStatus());
         dispute.setResolutionNotes(req.getResolutionNotes());
         dispute.setResolvedBy(admin);
