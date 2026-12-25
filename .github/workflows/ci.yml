@@ -1,0 +1,46 @@
+﻿name: Build & Test
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Service
+        uses: actions/checkout@v4
+        with:
+          path: service
+
+      - name: Checkout Shared Common Library
+        uses: actions/checkout@v4
+        with:
+          repository: manacommunityapp/mana-community-common
+          ref: develop
+          token: ${{ secrets.ORG_READ_TOKEN || github.token }}
+          path: mana-community-common
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Install Shared Common Library
+        working-directory: mana-community-common
+        run: ./mvnw install -DskipTests -B
+
+      - name: Run Service Tests
+        working-directory: service
+        run: ./mvnw test -Dtest="!*IntegrationTest" -B
+
+      - name: Upload Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: service/target/surefire-reports/
