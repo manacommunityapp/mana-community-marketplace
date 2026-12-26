@@ -45,6 +45,15 @@ jobs:
           name: test-results
           path: service/target/surefire-reports/
 
+      - name: Upload JaCoCo Coverage Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-coverage-report
+          if-no-files-found: ignore
+          retention-days: 14
+          path: service/target/site/jacoco/
+
   security-scan:
     name: Security Scan (Trivy Filesystem)
     runs-on: ubuntu-latest
