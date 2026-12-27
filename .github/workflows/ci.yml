@@ -32,11 +32,11 @@ jobs:
 
       - name: Install Shared Common Library
         working-directory: mana-community-common
-        run: ./mvnw install -DskipTests -B
+        run: sh ./mvnw install -DskipTests -B
 
       - name: Run Service Tests
         working-directory: service
-        run: ./mvnw test -Dtest="!*IntegrationTest" -B
+        run: sh ./mvnw test -Dtest="!*IntegrationTest" -B
 
       - name: Upload Test Reports
         if: always()
@@ -64,7 +64,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run Trivy vulnerability, secret & misconfig scan
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -75,7 +75,7 @@ jobs:
           exit-code: "0"
 
       - name: Generate Trivy SARIF report
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: .
