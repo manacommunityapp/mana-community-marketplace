@@ -1,4 +1,4 @@
-﻿name: Build & Test
+name: Build & Test
 
 on:
   push:
@@ -12,19 +12,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Service
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: service
 
       - name: Checkout Shared Common Library
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: manacommunityapp/mana-community-common
           ref: develop
           token: ${{ secrets.ORG_READ_TOKEN || github.token }}
           path: mana-community-common
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -40,14 +40,14 @@ jobs:
 
       - name: Upload Test Reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: service/target/surefire-reports/
 
       - name: Upload JaCoCo Coverage Report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: jacoco-coverage-report
           if-no-files-found: ignore
@@ -61,7 +61,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Run Trivy vulnerability, secret & misconfig scan
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -88,7 +88,7 @@ jobs:
 
       - name: Upload Trivy SARIF artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: trivy-sarif-report
           if-no-files-found: ignore
@@ -103,7 +103,7 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/dependency-review-action@v4
         with:
           fail-on-severity: high
