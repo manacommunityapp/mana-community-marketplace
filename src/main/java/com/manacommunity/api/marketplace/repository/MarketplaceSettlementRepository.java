@@ -16,6 +16,8 @@ public interface MarketplaceSettlementRepository extends JpaRepository<Marketpla
 
     Page<MarketplaceSettlementRecord> findBySellerId(Long sellerId, Pageable pageable);
 
+    Page<MarketplaceSettlementRecord> findBySellerIdAndCommunityId(Long sellerId, Long communityId, Pageable pageable);
+
     Optional<MarketplaceSettlementRecord> findByOrderNumber(String orderNumber);
 
     Optional<MarketplaceSettlementRecord> findBySettlementReference(String settlementReference);

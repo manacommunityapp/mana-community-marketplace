@@ -246,5 +246,7 @@ public final class PermissionConstants {
             VIEW_JOBS,
             VIEW_EVENTS
     );
+
+    public static final String VIEW_COMMERCE_SETTLEMENTS = "View Commerce Settlements";
 }
 

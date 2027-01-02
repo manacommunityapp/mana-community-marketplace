@@ -36,6 +36,9 @@ public class MarketplaceSettlementRecord extends BaseAuditEntity {
     @Column(name = "seller_id", nullable = false)
     private Long sellerId;
 
+    @Column(name = "community_id")
+    private Long communityId;
+
     @Column(name = "gross_amount", nullable = false, precision = 12, scale = 2)
     private BigDecimal grossAmount;
 
